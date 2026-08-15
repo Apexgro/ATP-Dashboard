@@ -1,1 +1,145 @@
-echo '<!DOCTYPE html><html><head><title>ATP Dashboard</title></head><body><h1>Welcome to ATP Backtest Dashboard</h1><p>Phase 1 deployment successful!</p></body></html>' > index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATP | Apexgro Trading Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white font-sans antialiased">
+
+    <!-- Top Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700 p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-chart-line text-blue-500 text-xl"></i>
+                <span class="text-xl font-bold tracking-wider">ATP Dashboard</span>
+                <span class="bg-blue-900 text-blue-300 text-xs px-2 py-1 rounded ml-2">v1.0 Backtest</span>
+            </div>
+            <div class="text-gray-400 text-sm">
+                <i class="fa-solid fa-user-circle mr-1"></i> User: Apexgro Admin
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto p-6 mt-4">
+        
+        <!-- Controls Header -->
+        <div class="flex justify-between items-end mb-8 bg-gray-800 p-6 rounded-lg border border-gray-700">
+            <div>
+                <h1 class="text-2xl font-semibold mb-2">Strategy Performance</h1>
+                <p class="text-gray-400 text-sm">Review historical backtest data before deploying to Paper Trading.</p>
+            </div>
+            <div class="w-72">
+                <label class="block text-xs text-gray-400 mb-1 uppercase tracking-wide">Select Strategy</label>
+                <select id="strategy-select" class="w-full bg-gray-900 border border-gray-600 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 outline-none cursor-pointer">
+                    <option value="ema_pullback">EMA 21 Pullback + Supertrend</option>
+                    <option value="ema_crossover">EMA 9/21 Crossover + Supertrend</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Strategy Info Card -->
+        <div class="mb-6">
+            <h2 id="strat-name" class="text-xl font-medium text-blue-400 mb-1">Loading Strategy...</h2>
+            <p id="strat-desc" class="text-gray-400 text-sm mb-4">Fetching description...</p>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <!-- Metric 1 -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <div class="text-gray-400 text-xs uppercase tracking-wide mb-1">Total Return</div>
+                <div id="metric-return" class="text-3xl font-bold text-green-400">--%</div>
+            </div>
+            <!-- Metric 2 -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <div class="text-gray-400 text-xs uppercase tracking-wide mb-1">Net Profit (₹)</div>
+                <div id="metric-profit" class="text-3xl font-bold text-white">--</div>
+            </div>
+            <!-- Metric 3 -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <div class="text-gray-400 text-xs uppercase tracking-wide mb-1">Win Rate</div>
+                <div id="metric-winrate" class="text-3xl font-bold text-white">--%</div>
+            </div>
+            <!-- Metric 4 -->
+            <div class="bg-gray-800 p-5 rounded-lg border border-gray-700">
+                <div class="text-gray-400 text-xs uppercase tracking-wide mb-1">Total Signals Traded</div>
+                <div id="metric-signals" class="text-3xl font-bold text-white">--</div>
+            </div>
+        </div>
+
+        <!-- Parameters Table -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+            <div class="bg-gray-750 px-6 py-4 border-b border-gray-700 bg-gray-800">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-gray-300">Framework Principles Applied</h3>
+            </div>
+            <table class="w-full text-sm text-left text-gray-400">
+                <thead class="text-xs text-gray-500 uppercase bg-gray-900">
+                    <tr>
+                        <th class="px-6 py-3">Asset & Timeframe</th>
+                        <th class="px-6 py-3">Data Period</th>
+                        <th class="px-6 py-3">Risk/Reward</th>
+                        <th class="px-6 py-3">Fee Model</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-b border-gray-700">
+                        <td id="param-asset" class="px-6 py-4 text-white font-medium">--</td>
+                        <td id="param-days" class="px-6 py-4">90 Days</td>
+                        <td id="param-rr" class="px-6 py-4">--</td>
+                        <td id="param-fees" class="px-6 py-4">--</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- JavaScript to handle dropdown and data -->
+    <script>
+        // Data embedded temporarily - will be fetched from data.json in future updates
+        const strategyData = {
+            "ema_pullback": {
+                name: "EMA 21 Pullback + Supertrend",
+                description: "Trend-following pullback strategy. Buys when price dips to EMA21 during a bullish Supertrend.",
+                metrics: { return: "232.27%", netProfit: "₹23,226.78", winRate: "50.00%", signals: 166, days: "90 Days" },
+                parameters: { asset: "BTCUSDT (15m)", rr: "2:1", fees: "0.04% (Limit Model)" }
+            },
+            "ema_crossover": {
+                name: "EMA 9/21 Crossover + Supertrend",
+                description: "Momentum crossover strategy. Buys when fast EMA 9 crosses above slow EMA 21 during a bullish Supertrend.",
+                metrics: { return: "148.32%", netProfit: "₹14,831.52", winRate: "50.00%", signals: 106, days: "90 Days" },
+                parameters: { asset: "BTCUSDT (15m)", rr: "2:1", fees: "0.04% (Limit Model)" }
+            }
+        };
+
+        function updateDashboard(strategyKey) {
+            const data = strategyData[strategyKey];
+            
+            document.getElementById('strat-name').textContent = data.name;
+            document.getElementById('strat-desc').textContent = data.description;
+            
+            document.getElementById('metric-return').textContent = data.metrics.return;
+            document.getElementById('metric-profit').textContent = data.metrics.netProfit;
+            document.getElementById('metric-winrate').textContent = data.metrics.winRate;
+            document.getElementById('metric-signals').textContent = data.metrics.signals;
+            
+            document.getElementById('param-asset').textContent = data.parameters.asset;
+            document.getElementById('param-days').textContent = data.metrics.days;
+            document.getElementById('param-rr').textContent = data.parameters.rr;
+            document.getElementById('param-fees').textContent = data.parameters.fees;
+        }
+
+        // Event listener for dropdown
+        document.getElementById('strategy-select').addEventListener('change', (e) => {
+            updateDashboard(e.target.value);
+        });
+
+        // Load initial data
+        updateDashboard('ema_pullback');
+    </script>
+</body>
+</html>
