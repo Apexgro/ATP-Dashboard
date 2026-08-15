@@ -1,0 +1,37 @@
+{
+  "ema_pullback": {
+    "name": "EMA 21 Pullback + Supertrend",
+    "description": "Trend-following pullback strategy. Buys when price dips to EMA21 during a bullish Supertrend.",
+    "metrics": {
+      "signals": 167,
+      "winRate": "49.70%",
+	  "Wins: 83",
+      "return": "232.27%",
+      "netProfit": "₹23,226.78",
+      "days": 90
+    },
+    "parameters": {
+      "asset": "BTCUSDT",
+      "timeframe": "15m",
+      "riskReward": "2:1",
+      "fees": "0.04% (Limit)"
+    }
+  },
+  "ema_crossover": {
+    "name": "EMA 9/21 Crossover + Supertrend",
+    "description": "Momentum crossover strategy. Buys when fast EMA 9 crosses above slow EMA 21 during a bullish Supertrend.",
+    "metrics": {
+      "signals": 106,
+      "winRate": "50.00%",
+      "return": "148.32%",
+      "netProfit": "₹14,831.52",
+      "days": 90
+    },
+    "parameters": {
+      "asset": "BTCUSDT",
+      "timeframe": "15m",
+      "riskReward": "2:1",
+      "fees": "0.04% (Limit)"
+    }
+  }
+}
